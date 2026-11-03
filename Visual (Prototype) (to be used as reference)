@@ -1,0 +1,84 @@
+
+void setup() {
+  size(600, 600);
+  smooth();
+  noLoop();
+}
+
+void draw() {
+  background(245);
+
+  float cx = width / 2;
+  float cy = height / 2;
+
+  // Vinyl background
+  noStroke();
+  fill(20);
+  ellipse(cx, cy, 480, 480);
+
+  // Vinyl grooves
+  noFill();
+  stroke(65);
+  strokeWeight(1);
+
+  for (int r = 220; r >= 85; r -= 10) {
+    ellipse(cx, cy, r * 2, r * 2);
+  }
+
+  // Paired red and white data pillars
+  int numberOfPairs = 60;
+  float innerRadius = 80;
+  float maxHeight = 125;
+  float pairSpacing = TWO_PI / numberOfPairs;
+
+  for (int i = 0; i < numberOfPairs; i++) {
+    float angle = i * pairSpacing;
+
+    // Red and white values vary independently
+    float redValue = noise(i * 0.12);
+    float whiteValue = noise(100 + i * 0.12);
+
+    float redHeight = map(redValue, 0, 1, 20, maxHeight);
+    float whiteHeight = map(whiteValue, 0, 1, 20, maxHeight);
+
+    // Slightly separate the two pillars in each pair
+    drawBar(cx, cy, angle - 0.012,
+            innerRadius, redHeight, color(220, 55, 65));
+
+    drawBar(cx, cy, angle + 0.012,
+            innerRadius, whiteHeight, color(255));
+  }
+
+  // Centre label
+  noStroke();
+  fill(190, 45, 48);
+  ellipse(cx, cy, 145, 145);
+
+  // Label ring
+  noFill();
+  stroke(90, 20, 20);
+  strokeWeight(2);
+  ellipse(cx, cy, 125, 125);
+
+  // Spindle hole
+  fill(245);
+  stroke(20);
+  strokeWeight(3);
+  ellipse(cx, cy, 18, 18);
+}
+
+void drawBar(float cx, float cy, float angle,
+             float innerRadius, float barHeight, int barColor) {
+
+  float outerRadius = innerRadius + barHeight;
+
+  float x1 = cx + cos(angle) * innerRadius;
+  float y1 = cy + sin(angle) * innerRadius;
+
+  float x2 = cx + cos(angle) * outerRadius;
+  float y2 = cy + sin(angle) * outerRadius;
+
+  stroke(barColor);
+  strokeWeight(3);
+  line(x1, y1, x2, y2);
+}
